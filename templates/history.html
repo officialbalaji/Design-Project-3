@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>EyeCare Diagnostics — History</title>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.2.3/css/bootstrap.min.css" rel="stylesheet" />
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    :root { --primary: #007bff; --bg-light: #f9f9f9; --bg-dark: #0f0f0f; --text-light: #f5f5f5; --text-dark: #111; --card-light: #fff; --card-dark: #1c1c1c; --shadow: 0 6px 20px rgba(0, 123, 255, 0.15); }
+    body { font-family: "Inter", sans-serif; margin: 0; transition: background 0.3s, color 0.3s; }
+    body.light { background: var(--bg-light); color: var(--text-dark); }
+    body.dark { background: var(--bg-dark); color: var(--text-light); }
+    header { position: sticky; top: 0; z-index: 1000; display: flex; align-items: center; justify-content: space-between; padding: 14px 30px; background: var(--card-light); box-shadow: var(--shadow); transition: background 0.3s ease, box-shadow 0.3s ease; }
+    body.dark header{ background:#0d0d0d; box-shadow: 0 6px 30px rgba(0, 123, 255, 0.36); color: var(--text-light); }
+    body.light header{ background: #ffffff; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.403); color: var(--text-dark); }
+    body.dark .profile-popup { background-color: var(--bg-color, #111); box-shadow: 0 6px 30px rgba(0, 123, 255, 0.36); color: var(--text-color, #007bff);  }
+    body.light .profile-popup { background-color: var(--text-color, #fff); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.403); color: var(--bg-color, #111); }
+    body.dark .card, .card-style { background: var(--card-dark); }
+    main { max-width: 1200px; margin: 40px auto; padding: 20px; }
+    table { width: 100%; border-collapse: collapse; text-align: center; }
+    th, td { padding: 10px 14px; border-bottom: 1px solid rgba(0,0,0,0.1); vertical-align: middle; }
+    img { object-fit: cover; box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
+    body.dark th, body.dark td { border-color: rgba(255, 255, 255, 0.1); }
+    th { color: var(--primary); font-weight: 600; }
+    canvas{ max-height: 300px; }
+    .brand { font-weight: 700; color: var(--primary); }
+    .logout-btn:hover { background: #007bff; color: #fff; transform:scale(1.05); }
+    .card, .card-style { background: var(--card-light); border-radius: 12px; padding: 25px; box-shadow: var(--shadow); margin-bottom: 25px; }
+    .card-style { width: 100%; max-width: 100%; background: var(--card-light); border-radius: 12px; padding: 25px; box-shadow: var(--shadow); margin-bottom: 25px; }
+    .row { display: flex; flex-wrap: wrap; gap: 24px; }
+    .col { min-width: max-content; flex: 1; }
+    .btn.danger { background: #ff4d4f; color: #fff; border: none; border-radius: 6px; padding: 6px 10px; cursor: pointer;}
+    .btn.danger:hover { background: #d9363e; }
+    .nav-actions { display: flex; align-items: center; gap: 12px; }
+    .nav-btn { text-decoration: none; padding: 8px 16px; border-radius: 25px; border: 2px solid var(--primary); color: var(--primary); font-weight: 600; transition: all 0.3s ease; }
+    .nav-btn:hover { background: var(--primary); color: #fff; transform:scale(1.05); box-shadow: 0 4px 12px rgba(0, 123, 255, 0.748); }
+    .theme-toggle, .profile-icon { width: 42px; height: 42px; border-radius: 50%; border: none; background: var(--primary); color: #000000; cursor: pointer; font-size: 18px; display: flex; align-items: center; justify-content: center; transition: transform 0.3s ease; }
+    .theme-toggle:hover { color:#ffffff; transform: rotate(45deg); }
+    .profile-icon:hover { color: #ffffff; transform:scale(1.10);}
+    .profile-container { position: relative; display: inline-block; }
+    .profile-popup { display: none; position: absolute; right: 0; top: 140%; background-color: var(--bg-color, #111); color: var(--text-color, #fff); min-width: max-content; border-radius: 10px; box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3); padding: 12px; z-index: 999; }
+    .profile-popup p { margin: 0; font-size: 1.005rem; }
+    .profile-popup hr { border: 0; border-top: 1px solid #333; margin: 8px 0; }
+    .profile-photo { text-align: center; margin-bottom: 8px; color: var(--primary); }
+    .logout-btn { display: block; text-align: center; background: #fff; color: #007bff; padding: 6px 10px; border-radius: 50px; text-decoration: none; font-weight: 600; transition: background 0.2s; border: 2px solid #007bff; }
+    .history-img { border-radius: 10px; object-fit: cover; width: 80px; height: 80px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <i class="fa-solid fa-eye"></i>
+      <span>EyeCare Diagnostics</span>
+    </div>
+    <div class="nav-actions">
+      <a href="/" class="nav-btn"><i class="fa fa-arrow-left"></i> Back to Home</a>
+      <button id="theme-toggle" class="theme-toggle"></button>
+      <div class="profile-container">
+        <div class="profile-icon" id="profileIcon"><i class="fa fa-user"></i></div>
+        <div class="profile-popup" id="profilePopup">
+          <p class="profile-photo"><i class="fa fa-user"></i></p>
+          <p class="profile-name">Name : {{ user_name  }}</p>
+          <p class="profile-email">Email : {{ user_email  }}</p>
+          <hr>
+          <a href="javascript:void(0);" class="logout-btn" onclick="logoutUser()">Logout</a>
+        </div>
+      </div>
+    </div>
+  </header>
+  <main>
+    <div class="card-style">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3 style="color:var(--primary); margin:0;">Your Analysis History</h3>
+        <small>Logged in as <b>{{ user_email }}</b></small>
+      </div>
+      <div class="row">
+        <div class="col" style="flex: 1.4">
+          <div class="card" style="padding: 15px;">
+            <canvas id="historyChart"></canvas>
+          </div>
+          <p class="text-muted small mt-2">Chart shows detections per day by disease type.</p>
+        </div>
+        <div class="col" style="flex: 1;">
+          <div class="card" style="max-height: 440px; overflow:auto;">
+            <h5>Recent Records</h5>
+            <table id="historyTable">
+              <thead><tr> <th>Upload Images</th><th>Heat-Map Images</th><th>Boxed Images</th><th>Disease</th><th>Confidence Level</th><th>Date-Time</th><th>Action</th></tr></thead>
+              <tbody><tr><td colspan="7" class="text-muted">Loading...</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script>
+    const body = document.body;
+    const toggle = document.getElementById("theme-toggle");
+    const storedTheme = localStorage.getItem("theme") || "dark";
+    body.classList.add(storedTheme);
+    function updateIcon() {
+      toggle.innerHTML = body.classList.contains("dark")
+        ? "<i class='fas fa-sun'></i>"
+        : "<i class='fas fa-moon'></i>";
+    }
+    updateIcon();
+    toggle.onclick = () => {
+      body.classList.toggle("dark");
+      body.classList.toggle("light");
+      localStorage.setItem("theme", body.classList.contains("dark") ? "dark" : "light");
+      updateIcon();
+    };
+    const profileIcon = document.getElementById("profileIcon");
+    const popup = document.getElementById("profilePopup");
+    profileIcon.addEventListener("click", () => {
+      popup.style.display = popup.style.display === "block" ? "none" : "block";
+    });
+    window.addEventListener("click", (e) => {
+      if (!profileIcon.contains(e.target) && !popup.contains(e.target)) popup.style.display = "none";
+    });
+    document.addEventListener("DOMContentLoaded", () => {
+      loadHistory();
+    });
+    async function loadHistory() {
+      const res = await fetch("/api/history");
+      const data = await res.json();
+      renderHistory(data.records || []);
+    }
+    function formatDisease(name) {
+      if (name.length > 12) {
+          const parts = name.split(" ");
+          if (parts.length > 1) {
+              return parts[0] + "<br>" + parts.slice(1).join(" ");
+          }
+      }
+      return name;
+    }
+    function renderHistory(records) {
+      const tbody = document.querySelector("#historyTable tbody");
+      tbody.innerHTML = records.length ? "" : "<tr><td colspan='6' class='text-muted'>No history yet</td></tr>";
+      records.forEach(rec => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><img src="data:image/jpeg;base64,${rec.original_image}"width="80" height="80" class="history-img"></td>
+          <td><img src="data:image/jpeg;base64,${rec.gradcam_image}"width="80" height="80" class="history-img"></td>
+          <td><img src="data:image/jpeg;base64,${rec.boxed_image}"width="80" height="80" class="history-img"></td>
+          <td class="disease-cell">${formatDisease(rec.disease)}</td>
+          <td>${Math.round(rec.confidence * 100)}%</td>
+          <td>${new Date(rec.timestamp).toLocaleString()}</td>
+          <td><button class="btn danger" onclick="deleteRec('${rec._id}')">Delete</button></td>
+        `;
+        tbody.appendChild(tr);
+      });
+      if (!records.length) return;
+      records.sort((a, b) => new Date(a.timestamp) - new Date(b.timestamp));
+      const labels = records.map(r =>
+        new Date(r.timestamp).toLocaleDateString("en-IN", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+          hour: "2-digit",
+          minute: "2-digit"
+        })
+      );
+      const values = records.map(r => {
+        const disease = r.disease.toLowerCase();
+        let score = Math.round(r.confidence * 100);
+        if (disease === "normal") {
+            if (score <= 50) {
+                return score;            
+            } else {
+                return score - 50;   
+            }
+          }
+        return score; 
+      });
+      const first = values[0];
+      const last = values[values.length - 1];
+      let trendColor = "#007bff";
+      if (last < first - 5) trendColor = "#00cc66"; 
+      else if (last > first + 5) trendColor = "#ff3333"; 
+      else trendColor = "#ffaa00";
+      const disease = records[0].disease;
+      if (window.diseaseChart) window.diseaseChart.destroy();
+      const ctx = document.getElementById("historyChart").getContext("2d");
+      window.diseaseChart = new Chart(ctx, {
+        type: "line",
+        data: {
+          labels,
+          datasets: [
+            {
+              label: `${disease} Level`,
+              data: values,
+              borderColor: trendColor,
+              backgroundColor: `${trendColor}33`,
+              tension: 0.35,
+              fill: true,
+              borderWidth: 3,
+              pointRadius: 4,
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          plugins: {
+            title: {
+              display: true,
+              text: "Patient Disease Level Progression Over Time (↓ = Recovery, ↑ = Worsening)",
+              color: trendColor,
+              font: { size: 16, weight: "bold" }
+            },
+            tooltip: {
+              callbacks: {
+                label: function(ctx) {
+                  const i = ctx.dataIndex;
+                  if (i === 0) return `${ctx.parsed.y}% (Initial Level)`;
+                  const prev = ctx.chart.data.datasets[0].data[i - 1];
+                  const diff = ctx.parsed.y - prev;
+                  let status = diff > 2 ? "↑ Increasing" : diff < -2 ? "↓ Decreasing" : "→ Stable";
+                  return `${ctx.parsed.y}% (${status})`;
+                }
+              }
+            },
+            legend: { position: "top", labels: { color: trendColor } }
+          },
+          scales: {
+            x: {
+              title: { display: true, text: "Examination Date", color: trendColor },
+              ticks: { color: trendColor, maxRotation: 45, minRotation: 0 }
+            },
+            y: {
+              min: 0,
+              max: 100,
+              title: { display: true, text: "Disease Level (%)", color: trendColor },
+              ticks: { color: trendColor },
+              grid: { color: trendColor + "22" }
+            }
+          }
+        },
+        plugins: [
+          {
+            id: "greenZone",
+            beforeDraw(chart) {
+              const { ctx, chartArea: { top, bottom, left, right }, scales: { y } } = chart;
+              const recoveryY = y.getPixelForValue(20); // 0-20% zone
+              ctx.save();
+              ctx.fillStyle = "rgba(0,255,0,0.1)";
+              ctx.fillRect(left, recoveryY, right - left, bottom - recoveryY);
+              ctx.restore();
+            }
+          }
+        ]
+      });
+    }
+    async function deleteRec(id) {
+      if (!confirm("Delete this record?")) return;
+      await fetch("/api/history/" + id, { method: "DELETE" });
+      loadHistory();
+    }
+    async function logoutUser() {
+      if (!confirm("Logout from {{ user_name }}?")) return;
+      try {
+        const response = await fetch("{{ url_for('logout') }}", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" }
+        });
+        if (response.ok) {
+          window.location.href = "/login";
+        } else {
+          alert("Logout failed. Please try again.");
+        }
+      } catch (error) {
+        console.error("Error during logout:", error);
+        alert("An error occurred while logging out.");
+      }
+    }
+  </script>
+</body>
+</html>
