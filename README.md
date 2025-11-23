@@ -1,5 +1,5 @@
 ==========================================================
-              VISION CARE - EYE DISEASE DETECTION
+              EyeCare Diagnostics
 ==========================================================
 
 📘 PROJECT OVERVIEW
